@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e0e0e0;
+            background: #f5f5f5;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            background: #efefef;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .response {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 20px;
+            min-height: 60px;
+        }
+
+        .response.success {
+            background: #e8f5e9;
+            border-color: #4caf50;
+            color: #2e7d32;
+        }
+
+        .response.error {
+            background: #ffebee;
+            border-color: #f44336;
+            color: #c62828;
+        }
+
+        .response.loading {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            color: #1565c0;
+        }
+
+        .event-item {
+            background: #f5f5f5;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .event-item strong {
+            color: #333;
+        }
+
+        #imagePreview {
+            max-width: 100%;
+            max-height: 300px;
+            margin-top: 15px;
+            border-radius: 6px;
+        }
+
+        .news-item {
+            background: #f5f5f5;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .news-item h3 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .news-item p {
+            color: #666;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .news-date {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI Assistant</h1>
+            <p>Your intelligent automation companion</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="voice">Voice</button>
+            <button class="tab" data-tab="calendar">Calendar</button>
+            <button class="tab" data-tab="image">Image</button>
+            <button class="tab" data-tab="news">News</button>
+        </div>
+
+        <div class="content">
+            <!-- Voice Tab -->
+            <div id="voice" class="tab-content active">
+                <h2>Voice Assistant</h2>
+                <div class="form-group">
+                    <label for="voiceInput">Your Message:</label>
+                    <textarea id="voiceInput" placeholder="Type your message here..."></textarea>
+                </div>
+                <button onclick="sendVoiceMessage()">Send Message</button>
+                <div id="voiceResponse" class="response" style="display:none;"></div>
+            </div>
+
+            <!-- Calendar Tab -->
+            <div id="calendar" class="tab-content">
+                <h2>Calendar & Scheduling</h2>
+                <div class="form-group">
+                    <label for="eventInput">Event Description:</label>
+                    <textarea id="eventInput" placeholder="e.g., Meeting with John tomorrow at 3pm"></textarea>
+                </div>
+                <button onclick="scheduleEvent()">Schedule Event</button>
+                <div id="eventResponse" class="response" style="display:none;"></div>
+                
+                <h3 style="margin-top: 30px; margin-bottom: 15px;">Upcoming Events</h3>
+                <button onclick="fetchEvents()" style="margin-bottom: 20px;">Load Events</button>
+                <div id="eventsList"></div>
+            </div>
+
+            <!-- Image Tab -->
+            <div id="image" class="tab-content">
+                <h2>Image Analysis</h2>
+                <div class="form-group">
+                    <label for="imageInput">Select Image:</label>
+                    <input type="file" id="imageInput" accept="image/*">
+                </div>
+                <img id="imagePreview" style="display:none;">
+                <button onclick="analyzeImage()" style="margin-top: 15px;">Analyze Image</button>
+                <div id="imageResponse" class="response" style="display:none;"></div>
+            </div>
+
+            <!-- News Tab -->
+            <div id="news" class="tab-content">
+                <h2>News Feed</h2>
+                <button onclick="fetchNews()">Load News</button>
+                <div id="newsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8001';
+
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Image preview
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            const preview = document.getElementById('imagePreview');
+            preview.src = URL.createObjectURL(e.target.files[0]);
+            preview.style.display = 'block';
+        });
+
+        // Voice Message
+        async function sendVoiceMessage() {
+            const message = document.getElementById('voiceInput').value;
+            if (!message) {
+                alert('Please enter a message');
+                return;
+            }
+
+            const response = document.getElementById('voiceResponse');
+            response.innerHTML = '<div class="spinner"></div>';
+            response.style.display = 'block';
+
+            try {
+                const res = await fetch(`${API_BASE}/voice/respond`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message })
+                });
+                const data = await res.json();
+                response.classList.remove('error', 'loading');
+                response.classList.add('success');
+                response.innerHTML = `<strong>Response:</strong> ${data.response}<br><strong>Confidence:</strong> ${(data.confidence * 100).toFixed(1)}%`;
+            } catch (error) {
+                response.classList.remove('success', 'loading');
+                response.classList.add('error');
+                response.innerHTML = `<strong>Error:</strong> ${error.message}`;
+            }
+        }
+
+        // Schedule Event
+        async function scheduleEvent() {
+            const description = document.getElementById('eventInput').value;
+            if (!description) {
+                alert('Please enter event description');
+                return;
+            }
+
+            const response = document.getElementById('eventResponse');
+            response.innerHTML = '<div class="spinner"></div>';
+            response.style.display = 'block';
+
+            try {
+                const res = await fetch(`${API_BASE}/calendar/schedule`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ description })
+                });
+                const data = await res.json();
+                response.classList.remove('error', 'loading');
+                response.classList.add('success');
+                response.innerHTML = `<strong>Success!</strong> ${data.message}`;
+                document.getElementById('eventInput').value = '';
+            } catch (error) {
+                response.classList.remove('success', 'loading');
+                response.classList.add('error');
+                response.innerHTML = `<strong>Error:</strong> ${error.message}`;
+            }
+        }
+
+        // Fetch Events
+        async function fetchEvents() {
+            const list = document.getElementById('eventsList');
+            list.innerHTML = '<div class="spinner"></div>';
+
+            try {
+                const res = await fetch(`${API_BASE}/calendar/events`);
+                const events = await res.json();
+                if (events.length === 0) {
+                    list.innerHTML = '<p>No events scheduled yet.</p>';
+                    return;
+                }
+                list.innerHTML = events.map(event => 
+                    `<div class="event-item"><strong>${event.description}</strong><br><small>${event.scheduled_at}</small></div>`
+                ).join('');
+            } catch (error) {
+                list.innerHTML = `<div class="response error"><strong>Error:</strong> ${error.message}</div>`;
+            }
+        }
+
+        // Analyze Image
+        async function analyzeImage() {
+            const fileInput = document.getElementById('imageInput');
+            if (!fileInput.files.length) {
+                alert('Please select an image');
+                return;
+            }
+
+            const response = document.getElementById('imageResponse');
+            response.innerHTML = '<div class="spinner"></div>';
+            response.style.display = 'block';
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            try {
+                const res = await fetch(`${API_BASE}/image/analyze`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                response.classList.remove('error', 'loading');
+                response.classList.add('success');
+                response.innerHTML = `<strong>Analysis:</strong> ${data.analysis}`;
+            } catch (error) {
+                response.classList.remove('success', 'loading');
+                response.classList.add('error');
+                response.innerHTML = `<strong>Error:</strong> ${error.message}`;
+            }
+        }
+
+        // Fetch News
+        async function fetchNews() {
+            const list = document.getElementById('newsList');
+            list.innerHTML = '<div class="spinner"></div>';
+
+            try {
+                const res = await fetch(`${API_BASE}/news/feed`);
+                const news = await res.json();
+                if (news.length === 0) {
+                    list.innerHTML = '<p>No news available.</p>';
+                    return;
+                }
+                list.innerHTML = news.map(article => 
+                    `<div class="news-item">
+                        <h3>${article.title}</h3>
+                        <p>${article.summary || article.description || 'No summary available'}</p>
+                        <div class="news-date">${article.published || new Date().toLocaleDateString()}</div>
+                    </div>`
+                ).join('');
+            } catch (error) {
+                list.innerHTML = `<div class="response error"><strong>Error:</strong> ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
